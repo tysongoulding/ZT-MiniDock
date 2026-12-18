@@ -5,6 +5,9 @@ local DEFAULTS = {
     layout = "HORIZONTAL", -- "HORIZONTAL" or "VERTICAL"
     autoConsolidate = true, -- Automatically consolidate newly discovered minimap buttons
     minimapAngle = 180, -- Default left side of minimap
+    freeMove = false,
+    locked = false,
+    freePos = nil,
     iconSize = 32,
     spacing = 6,
     padding = 10,
@@ -171,28 +174,54 @@ border:SetPoint("TOPLEFT", 0, 0)
 border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
 
 local function UpdateMinimapButtonPosition()
-    local angle = math.rad(ZT_ConsolidateDB.minimapAngle or 180)
-    local radius = (Minimap:GetWidth() / 2) + 10
-    local x = math.cos(angle) * radius
-    local y = math.sin(angle) * radius
     miniBtn:ClearAllPoints()
-    miniBtn:SetPoint("CENTER", Minimap, "CENTER", x, y)
+    if ZT_ConsolidateDB.freeMove and ZT_ConsolidateDB.freePos then
+        local p = ZT_ConsolidateDB.freePos
+        miniBtn:SetPoint(p.point or "CENTER", UIParent, p.relativePoint or "CENTER", p.x or 0, p.y or 0)
+    else
+        local angle = math.rad(ZT_ConsolidateDB.minimapAngle or 180)
+        local radius = (Minimap:GetWidth() / 2) + 10
+        local x = math.cos(angle) * radius
+        local y = math.sin(angle) * radius
+        miniBtn:SetPoint("CENTER", Minimap, "CENTER", x, y)
+    end
+end
+NS.UpdateMinimapButtonPosition = UpdateMinimapButtonPosition
+
+function NS.SnapToMinimap()
+    ZT_ConsolidateDB.freeMove = false
+    ZT_ConsolidateDB.freePos = nil
+    ZT_ConsolidateDB.minimapAngle = 180
+    UpdateMinimapButtonPosition()
 end
 
+miniBtn:SetMovable(true)
+miniBtn:SetClampedToScreen(true)
+
 miniBtn:SetScript("OnDragStart", function(self)
-    self:SetScript("OnUpdate", function()
-        local mx, my = Minimap:GetCenter()
-        local cx, cy = GetCursorPosition()
-        local scale = UIParent:GetEffectiveScale()
-        cx, cy = cx / scale, cy / scale
-        local angle = math.deg(math.atan2(cy - my, cx - mx))
-        ZT_ConsolidateDB.minimapAngle = angle
-        UpdateMinimapButtonPosition()
-    end)
+    if ZT_ConsolidateDB.locked then return end
+    if ZT_ConsolidateDB.freeMove then
+        self:StartMoving()
+    else
+        self:SetScript("OnUpdate", function()
+            local mx, my = Minimap:GetCenter()
+            local cx, cy = GetCursorPosition()
+            local scale = UIParent:GetEffectiveScale()
+            cx, cy = cx / scale, cy / scale
+            local angle = math.deg(math.atan2(cy - my, cx - mx))
+            ZT_ConsolidateDB.minimapAngle = angle
+            UpdateMinimapButtonPosition()
+        end)
+    end
 end)
 
 miniBtn:SetScript("OnDragStop", function(self)
     self:SetScript("OnUpdate", nil)
+    if ZT_ConsolidateDB.freeMove then
+        self:StopMovingOrSizing()
+        local point, _, relPoint, x, y = self:GetPoint()
+        ZT_ConsolidateDB.freePos = { point = point, relativePoint = relPoint, x = x, y = y }
+    end
 end)
 
 miniBtn:SetScript("OnEnter", function(self)

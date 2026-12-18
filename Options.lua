@@ -59,10 +59,42 @@ autoCheck:SetScript("OnClick", function(self)
     ZT_ConsolidateDB.autoConsolidate = self:GetChecked() and true or false
 end)
 
+-- Free Move, Lock, and Snap to Minimap
+local freeMoveCheck = CreateFrame("CheckButton", nil, optionsFrame, "UICheckButtonTemplate")
+freeMoveCheck:SetPoint("TOPLEFT", 18, -110)
+freeMoveCheck.text = freeMoveCheck:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+freeMoveCheck.text:SetPoint("LEFT", freeMoveCheck, "RIGHT", 4, 0)
+freeMoveCheck.text:SetText("Free Move")
+
+local lockCheck = CreateFrame("CheckButton", nil, optionsFrame, "UICheckButtonTemplate")
+lockCheck:SetPoint("LEFT", freeMoveCheck.text, "RIGHT", 16, 0)
+lockCheck.text = lockCheck:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+lockCheck.text:SetPoint("LEFT", lockCheck, "RIGHT", 4, 0)
+lockCheck.text:SetText("Lock")
+
+local snapBtn = CreateFrame("Button", nil, optionsFrame, "UIPanelButtonTemplate")
+snapBtn:SetSize(115, 22)
+snapBtn:SetPoint("LEFT", lockCheck.text, "RIGHT", 14, 0)
+snapBtn:SetText("Snap to Minimap")
+
+freeMoveCheck:SetScript("OnClick", function(self)
+    ZT_ConsolidateDB.freeMove = self:GetChecked() and true or false
+    NS.UpdateMinimapButtonPosition()
+end)
+
+lockCheck:SetScript("OnClick", function(self)
+    ZT_ConsolidateDB.locked = self:GetChecked() and true or false
+end)
+
+snapBtn:SetScript("OnClick", function()
+    NS.SnapToMinimap()
+    freeMoveCheck:SetChecked(false)
+end)
+
 -- Select All / Select None / Rescan buttons
 local selectAllBtn = CreateFrame("Button", nil, optionsFrame, "UIPanelButtonTemplate")
 selectAllBtn:SetSize(90, 22)
-selectAllBtn:SetPoint("TOPLEFT", 22, -120)
+selectAllBtn:SetPoint("TOPLEFT", 22, -146)
 selectAllBtn:SetText("Select All")
 selectAllBtn:SetScript("OnClick", function()
     for _, key in ipairs(NS.orderedKeys) do
@@ -95,7 +127,7 @@ end)
 
 -- Scrollable list of detected minimap addons
 local listBg = CreateFrame("Frame", nil, optionsFrame, "BackdropTemplate")
-listBg:SetPoint("TOPLEFT", 20, -150)
+listBg:SetPoint("TOPLEFT", 20, -176)
 listBg:SetPoint("BOTTOMRIGHT", -20, 22)
 listBg:SetBackdrop({
     bgFile = "Interface\\ChatFrame\\ChatFrameBackground",
@@ -120,6 +152,8 @@ function NS.RefreshOptionsList()
     if not ZT_ConsolidateDB then return end
     UpdateLayoutButtonText()
     autoCheck:SetChecked(ZT_ConsolidateDB.autoConsolidate)
+    freeMoveCheck:SetChecked(ZT_ConsolidateDB.freeMove)
+    lockCheck:SetChecked(ZT_ConsolidateDB.locked)
 
     for _, cb in ipairs(checkboxes) do
         cb:Hide()
