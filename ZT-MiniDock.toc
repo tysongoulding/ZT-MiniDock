@@ -1,0 +1,9 @@
+## Interface: 11509, 16001
+## Title: ZT-MiniDock
+## Notes: Consolidates minimap addon icons into a single neat, toggleable panel with horizontal/vertical layout and per-addon filtering.
+## Author: ZT
+## Version: 1.0.0
+## SavedVariables: ZT_ConsolidateDB
+
+Core.lua
+Options.lua
