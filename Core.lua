@@ -197,7 +197,7 @@ end)
 
 miniBtn:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-    GameTooltip:AddLine("ZT-consolidate", 1, 0.82, 0)
+    GameTooltip:AddLine("ZT-MiniDock", 1, 0.82, 0)
     GameTooltip:AddLine("Left-Click: Toggle consolidated icons", 1, 1, 1)
     GameTooltip:AddLine("Right-Click: Open settings", 1, 1, 1)
     GameTooltip:AddLine("Drag: Move around minimap", 0.7, 0.7, 0.7)
@@ -381,7 +381,7 @@ SlashCmdList["ZTCONSOLIDATE"] = function(msg)
         if panel:IsShown() then panel:Hide() else NS.ScanMinimapButtons(); panel:Show() end
     elseif msg == "rescan" then
         NS.ScanMinimapButtons()
-        print("|cff00ccffZT-consolidate:|r Rescanned minimap icons.")
+        print("|cff00ccffZT-MiniDock:|r Rescanned minimap icons.")
     else
         if NS.ToggleOptions then
             NS.ToggleOptions()

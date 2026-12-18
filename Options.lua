@@ -20,7 +20,7 @@ optionsFrame:Hide()
 
 local title = optionsFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
 title:SetPoint("TOP", 0, -18)
-title:SetText("ZT-consolidate Settings")
+title:SetText("ZT-MiniDock Settings")
 
 local closeBtn = CreateFrame("Button", nil, optionsFrame, "UIPanelCloseButton")
 closeBtn:SetPoint("TOPRIGHT", -6, -6)
